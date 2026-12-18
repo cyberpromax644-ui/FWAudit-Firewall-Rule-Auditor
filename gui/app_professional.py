@@ -91,7 +91,8 @@ class FWAuditApp:
             ("OVERVIEW",[("◈","Dashboard",self.show_dashboard)]),
             ("AUDIT WORKSPACE",[("＋","New Audit",self.show_audit),("▦","Findings",self.show_findings),
                                ("⌁","Vulnerability Assessment",self.show_vulnerabilities)]),
-            ("MANAGEMENT",[("◷","Audit History",self.show_history),("▤","Reports",self.show_reports),
+            ("MANAGEMENT",[("▧","Manage Rules",self.show_manage_rules),
+                           ("◷","Audit History",self.show_history),("▤","Reports",self.show_reports),
                            ("⇄","Compare Audits",self.show_compare)]),
             ("SYSTEM",[("ⓘ","About FWAudit",self.show_about)])
         ]
@@ -527,6 +528,411 @@ class FWAuditApp:
                          "Deny Rules with Logging Disabled.\n\nTechnology: Python, Tkinter, SQLite and ReportLab."),
                  bg=PANEL,fg="#C7D4E7",justify="left",wraplength=900,font=("DejaVu Sans",9),
                  padx=20,pady=20).pack(anchor="w")
+
+
+    # ---------------------------------------------------------
+    # MANAGE RULES - LOCAL CSV DATASET MANAGEMENT
+    # ---------------------------------------------------------
+
+    def show_manage_rules(self):
+        self.active("Manage Rules", "Manage Firewall Rules")
+        self.heading(
+            "Manage Firewall Rules",
+            "Manage your local CSV dataset. Live firewall settings are never changed.",
+            "＋  Load CSV",
+            self.load_rules_file
+        )
+
+        toolbar = tk.Frame(self.main, bg=BG)
+        toolbar.pack(fill="x", padx=30, pady=(0, 12))
+
+        self.btn(toolbar, "＋ Add Rule", self.add_rule).pack(side="left", padx=(0, 7))
+        self.btn(toolbar, "Edit Selected", self.edit_rule, True).pack(side="left", padx=7)
+        self.btn(toolbar, "Delete Selected", self.delete_rule, True).pack(side="left", padx=7)
+        self.btn(toolbar, "Save Changes", self.save_rules, True).pack(side="left", padx=7)
+        self.btn(toolbar, "Run Audit", self.audit_managed_rules).pack(side="right")
+
+        self.rules_file_label = tk.Label(
+            self.main,
+            text=f"File: {self.rules_file if hasattr(self, 'rules_file') else 'No CSV loaded'}",
+            bg=BG, fg=MUTED, font=("DejaVu Sans", 8)
+        )
+        self.rules_file_label.pack(anchor="w", padx=32, pady=(0, 8))
+
+        p = self.panel(
+            self.main,
+            "Firewall Rule Dataset",
+            "Select a row to edit or delete. Changes remain local until saved."
+        )
+        p.pack(fill="both", expand=True, padx=30, pady=(0, 20))
+
+        columns = (
+            "rule_id", "source", "destination",
+            "port", "protocol", "action", "logging"
+        )
+
+        table_frame = tk.Frame(p, bg=PANEL)
+        table_frame.pack(fill="both", expand=True, padx=12, pady=12)
+
+        self.rules_tree = ttk.Treeview(
+            table_frame,
+            columns=columns,
+            show="headings",
+            style="FA.Treeview",
+            height=15
+        )
+
+        for col in columns:
+            self.rules_tree.heading(col, text=col.replace("_", " ").title())
+            self.rules_tree.column(col, width=130, anchor="center")
+
+        yscroll = ttk.Scrollbar(
+            table_frame, orient="vertical",
+            command=self.rules_tree.yview
+        )
+        self.rules_tree.configure(yscrollcommand=yscroll.set)
+
+        self.rules_tree.pack(side="left", fill="both", expand=True)
+        yscroll.pack(side="right", fill="y")
+
+        self.rules_data = []
+        self.rules_headers = [
+            "rule_id", "source", "destination",
+            "port", "protocol", "action", "logging"
+        ]
+
+        if getattr(self, "selected_file", None):
+            try:
+                self.read_rules_file(self.selected_file)
+            except (OSError, ValueError, KeyError) as e:
+                messagebox.showerror("CSV Error", str(e))
+
+    def load_rules_file(self):
+        filename = filedialog.askopenfilename(
+            title="Select Firewall Rules CSV",
+            filetypes=[("CSV Files", "*.csv")]
+        )
+        if not filename:
+            return
+
+        try:
+            self.read_rules_file(filename)
+            self.selected_file = filename
+            self.rules_file = filename
+            self.rules_file_label.configure(text=f"File: {filename}")
+        except (OSError, ValueError, KeyError) as e:
+            messagebox.showerror("CSV Error", str(e))
+
+    def read_rules_file(self, filename):
+        with open(filename, "r", newline="", encoding="utf-8-sig") as f:
+            reader = csv.DictReader(f)
+
+            if not reader.fieldnames:
+                raise ValueError("CSV file has no header.")
+
+            headers = [h.strip().lower() for h in reader.fieldnames]
+
+            required = {
+                "rule_id", "source", "destination",
+                "port", "protocol", "action", "logging"
+            }
+
+            if not required.issubset(headers):
+                missing = required - set(headers)
+                raise ValueError(
+                    "Missing required columns: " + ", ".join(sorted(missing))
+                )
+
+            rows = []
+            for row in reader:
+                if None in row:
+                    raise ValueError("A CSV row contains extra values.")
+
+                normalized = {}
+                for key in headers:
+                    normalized[key] = (row.get(key) or "").strip()
+
+                rows.append(normalized)
+
+        self.rules_headers = headers
+        self.rules_data = rows
+        self.refresh_rules_table()
+
+        self.rules_file = filename
+        if hasattr(self, "rules_file_label"):
+            self.rules_file_label.configure(text=f"File: {filename}")
+
+    def refresh_rules_table(self):
+        if not hasattr(self, "rules_tree"):
+            return
+
+        self.rules_tree.delete(*self.rules_tree.get_children())
+
+        for index, rule in enumerate(self.rules_data):
+            values = [
+                rule.get(col, "")
+                for col in (
+                    "rule_id", "source", "destination",
+                    "port", "protocol", "action", "logging"
+                )
+            ]
+            self.rules_tree.insert("", "end", iid=str(index), values=values)
+
+    def rule_editor(self, title, existing=None):
+        win = tk.Toplevel(self.root)
+        win.title(title)
+        win.geometry("520x590")
+        win.configure(bg=BG)
+        win.transient(self.root)
+        win.grab_set()
+
+        tk.Label(
+            win, text=title, bg=BG, fg=WHITE,
+            font=("DejaVu Sans", 16, "bold")
+        ).pack(anchor="w", padx=24, pady=(20, 5))
+
+        tk.Label(
+            win,
+            text="Enter the firewall rule information.",
+            bg=BG, fg=MUTED,
+            font=("DejaVu Sans", 9)
+        ).pack(anchor="w", padx=24, pady=(0, 15))
+
+        fields = [
+            "rule_id", "source", "destination",
+            "port", "protocol", "action", "logging"
+        ]
+
+        entries = {}
+
+        form = tk.Frame(win, bg=BG)
+        form.pack(fill="both", expand=True, padx=24)
+
+        for field in fields:
+            tk.Label(
+                form, text=field.replace("_", " ").title(),
+                bg=BG, fg=WHITE,
+                font=("DejaVu Sans", 9, "bold")
+            ).pack(anchor="w", pady=(5, 2))
+
+            entry = tk.Entry(
+                form, bg=PANEL, fg=WHITE,
+                insertbackground=WHITE,
+                relief="flat", font=("DejaVu Sans", 10)
+            )
+            entry.pack(fill="x", ipady=7)
+
+            if existing:
+                entry.insert(0, existing.get(field, ""))
+
+            entries[field] = entry
+
+        def submit():
+            rule = {
+                field: entries[field].get().strip()
+                for field in fields
+            }
+
+            if any(not value for value in rule.values()):
+                messagebox.showwarning(
+                    "Missing Information",
+                    "Please complete all seven required fields.",
+                    parent=win
+                )
+                return
+
+            if rule["action"].lower() not in ("allow", "deny"):
+                messagebox.showwarning(
+                    "Invalid Action",
+                    "Action must be allow or deny.",
+                    parent=win
+                )
+                return
+
+            rule["action"] = rule["action"].lower()
+            rule["source"] = rule["source"].lower()
+            rule["destination"] = rule["destination"].lower()
+            rule["protocol"] = rule["protocol"].lower()
+            rule["logging"] = rule["logging"].lower()
+
+            if rule["logging"] not in ("enabled", "disabled"):
+                messagebox.showwarning(
+                    "Invalid Logging",
+                    "Logging must be enabled or disabled.",
+                    parent=win
+                )
+                return
+
+            if existing is None:
+                if any(
+                    r.get("rule_id") == rule["rule_id"]
+                    for r in self.rules_data
+                ):
+                    messagebox.showwarning(
+                        "Duplicate ID", "This Rule ID already exists.",
+                        parent=win
+                    )
+                    return
+                self.rules_data.append(rule)
+
+            else:
+                for index, current in enumerate(self.rules_data):
+                    if current is existing:
+                        if any(
+                            i != index and r.get("rule_id") == rule["rule_id"]
+                            for i, r in enumerate(self.rules_data)
+                        ):
+                            messagebox.showwarning(
+                                "Duplicate ID", "This Rule ID already exists.",
+                                parent=win
+                            )
+                            return
+
+                        for key in self.rules_headers:
+                            if key not in rule:
+                                rule[key] = current.get(key, "")
+                        self.rules_data[index] = rule
+                        break
+
+            self.refresh_rules_table()
+            win.destroy()
+
+        self.btn(win, "Save Rule", submit).pack(
+            anchor="e", padx=24, pady=20
+        )
+
+    def add_rule(self):
+        if not hasattr(self, "rules_data"):
+            messagebox.showwarning("Load CSV", "Load a CSV file first.")
+            return
+        self.rule_editor("Add Firewall Rule")
+
+    def edit_rule(self):
+        selected = self.rules_tree.selection()
+        if not selected:
+            messagebox.showwarning("Select Rule", "Select a rule first.")
+            return
+
+        index = int(selected[0])
+        self.rule_editor("Edit Firewall Rule", self.rules_data[index])
+
+    def delete_rule(self):
+        selected = self.rules_tree.selection()
+        if not selected:
+            messagebox.showwarning("Select Rule", "Select a rule first.")
+            return
+
+        index = int(selected[0])
+        rule_id = self.rules_data[index].get("rule_id", "")
+
+        if not messagebox.askyesno(
+            "Delete Rule",
+            f"Delete rule {rule_id} from the local dataset?"
+        ):
+            return
+
+        del self.rules_data[index]
+        self.refresh_rules_table()
+
+    def save_rules(self):
+        if not getattr(self, "rules_data", None):
+            if not hasattr(self, "rules_data"):
+                messagebox.showwarning("No Data", "Load a CSV file first.")
+                return
+
+        filename = getattr(self, "rules_file", None)
+
+        if not filename:
+            filename = filedialog.asksaveasfilename(
+                title="Save Firewall Rules",
+                defaultextension=".csv",
+                filetypes=[("CSV Files", "*.csv")]
+            )
+            if not filename:
+                return
+
+        required = {
+            "rule_id", "source", "destination",
+            "port", "protocol", "action", "logging"
+        }
+
+        if not required.issubset(self.rules_headers):
+            messagebox.showerror(
+                "CSV Error", "Required CSV columns are missing."
+            )
+            return
+
+        backup = None
+        if os.path.exists(filename):
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            backup = filename + f".{timestamp}.bak"
+            import shutil
+            shutil.copy2(filename, backup)
+
+        try:
+            with open(filename, "w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(
+                    f, fieldnames=self.rules_headers,
+                    extrasaction="ignore"
+                )
+                writer.writeheader()
+                writer.writerows(self.rules_data)
+
+            self.rules_file = filename
+            self.selected_file = filename
+
+            message = "Rules saved successfully."
+            if backup:
+                message += f"\nBackup created:\n{backup}"
+
+            messagebox.showinfo("Saved", message)
+
+        except OSError as e:
+            messagebox.showerror("Save Error", str(e))
+
+    def audit_managed_rules(self):
+        if not getattr(self, "rules_data", None):
+            messagebox.showwarning("No Rules", "Load a CSV containing rules first.")
+            return
+
+        if not messagebox.askyesno(
+            "Run Audit",
+            "Save the local CSV changes and run the security audit?"
+        ):
+            return
+
+        self.save_rules()
+
+        filename = getattr(self, "rules_file", None)
+        if not filename or not os.path.exists(filename):
+            return
+
+        try:
+            rules = parse_rules(filename)
+            findings = audit_rules(rules)
+
+            self.total_rules = len(rules)
+            self.last_findings = findings
+            self.audit_completed = True
+            self.last_audit_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            self.last_platform = "CSV Import"
+            self.last_firewall = "Firewall CSV"
+            self.audit_scope = "Local CSV Dataset"
+
+            save_audit(
+                "CSV Import", "Firewall CSV",
+                len(rules), findings
+            )
+            self.refresh_data()
+            messagebox.showinfo(
+                "Audit Complete",
+                f"Audit completed.\nRules: {len(rules)}\nFindings: {len(findings)}"
+            )
+            self.show_findings()
+
+        except (OSError, ValueError, KeyError) as e:
+            messagebox.showerror("Audit Error", str(e))
+
 
 if __name__=="__main__":
     root=tk.Tk()
