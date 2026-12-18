@@ -2,30 +2,21 @@
 
 ### Firewall Rule Auditor
 
-**Review Firewall Rules. Identify Security Risks. Improve Network Defense.**
+**Review Firewall Rules. Identify Security Risks. Strengthen Network Defense.**
 
-A Python-based defensive security application for firewall configuration analysis, risk identification and audit reporting.
+A Python-based defensive security application developed for firewall configuration analysis and risk identification.
 
-<br>
+**Developed by:** Maisa Aslam
+**Project Track:** Network Defense
+
+---
 
 ![Python](https://img.shields.io/badge/Python-3-blue?style=for-the-badge&logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Kali%20Linux-557C94?style=for-the-badge&logo=kalilinux&logoColor=white)
 ![Interface](https://img.shields.io/badge/Interface-CLI%20%7C%20GUI-7C3AED?style=for-the-badge)
-![Security](https://img.shields.io/badge/Purpose-Defensive%20Security-16A34A?style=for-the-badge)
-
-**Developed by Maisa Aslam**
+![Security](https://img.shields.io/badge/Purpose-Network%20Defense-16A34A?style=for-the-badge)
 
 ---
-
-## Overview
-
-**FWAudit (Firewall Rule Auditor)** is a defensive cybersecurity tool developed to examine firewall rule configurations and identify potentially unsafe settings.
-
-Firewall rules control network traffic by allowing or denying connections. Incorrectly configured rules can expose sensitive services, weaken access restrictions and create unnecessary security risks.
-
-FWAudit analyzes firewall rule exports in CSV format and produces structured findings with severity levels and supporting evidence.
-
-It combines a command-line auditing engine with a graphical desktop application, providing two ways to perform and review security audits.
 
 ## Application Preview
 
@@ -33,206 +24,257 @@ It combines a command-line auditing engine with a graphical desktop application,
 
 ![FWAudit Dashboard](screenshots/dashboard.png)
 
-*Dashboard displaying audit statistics, security findings and risk information.*
+*Dashboard displaying audit statistics, findings and security information.*
 
 ---
 
-## Core Capabilities
+## What We Are Building
 
-| Capability | Description |
+FWAudit is a Firewall Rule Auditor that analyzes CSV-based firewall configurations, identifies security weaknesses, classifies risks and generates audit reports through CLI and GUI.
+
+## Project Objectives
+
+- Firewall rule analysis.
+- Security misconfiguration detection.
+- Risk identification and classification.
+- Audit report generation.
+- Audit history and comparison.
+
+## Core Features
+
+| Feature | Description |
 |---|---|
-| CSV Rule Analysis | Imports and validates firewall rule files. |
-| Any-to-Any Detection | Identifies unrestricted allow configurations. |
-| Management Port Exposure | Checks unrestricted SSH and RDP access. |
-| Shadowed Rule Detection | Highlights potentially shadowed rules. |
-| Logging Analysis | Identifies deny rules with logging disabled. |
-| Risk Classification | Organizes findings by HIGH, MEDIUM and LOW severity. |
-| Audit Reporting | Generates and saves text-based reports. |
-| Dashboard | Displays audit statistics and security summaries. |
-| Report Management | Opens, views and deletes saved reports. |
+| CSV Rule Analysis | Imports and analyzes firewall rules. |
+| Security Checks | Detects common configuration weaknesses. |
+| Risk Classification | HIGH, MEDIUM and LOW. |
+| Dashboard | Displays audit statistics and findings. |
+| Rule Management | Local CSV rule management. |
+| Audit History | Saved audit records. |
+| Compare Audits | Previous audit comparison. |
+| Vulnerability Assessment | Security risk review. |
 
-## Security Analysis
+## Security Checks
 
-FWAudit performs four primary configuration checks.
+- Any-to-Any Allow
+- Management Port Exposure
+- Potential Shadowed Rules
+- Rule Order Conflict
+- Duplicate Rules
+- Broad Source and Destination Access
+- Risky and Unrestricted Protocols
+- Disabled Deny Logging
+- Missing Rule Description
+- Potential Unused Rules
 
-### 01: Any-to-Any Allow
+## Report Formats
 
-Identifies firewall rules that permit unrestricted traffic between any source and destination.
-
-**Risk:** Unnecessary network exposure.
-
-### 02: Management Port Exposure
-
-Checks whether management services are accessible from unrestricted sources.
-
-- SSH — Port 22
-- RDP — Port 3389
-
-**Risk:** Management services may be exposed beyond their intended access scope.
-
-### 03: Potentially Shadowed Rules
-
-Highlights rules that may be affected by earlier matching firewall rules.
-
-**Risk:** Rule ordering may prevent an intended rule from being reached.
-
-### 04: Disabled Deny Logging
-
-Identifies deny rules where logging is disabled.
-
-**Risk:** Reduced visibility into denied network traffic.
-
----
+| Interface | Supported Formats |
+|---|---|
+| GUI | TXT, CSV, PDF, HTML |
+| CLI | TXT, CSV, PDF |
 
 ## How It Works
 
-1. **Import Firewall Rules:** Select a firewall CSV file.
-2. **Validate Input:** Check the CSV structure and required fields.
-3. **Analyze Rules:** Run the built-in security checks.
-4. **Identify Risks:** Detect and classify potential firewall issues.
-5. **Review Findings:** Display findings with severity and evidence.
-6. **Generate Report:** Save the audit results as a report.
+1. **Import:** Select a firewall CSV file.
+2. **Validate:** Check required input fields.
+3. **Analyze:** Process firewall rules.
+4. **Detect:** Run security checks.
+5. **Classify:** Assign severity levels.
+6. **Review:** Display findings and evidence.
+7. **Report:** Generate and save audit results.
 
-## Quick Start
+---
+
+## Input Specifications
+
+FWAudit accepts firewall rules in CSV format.
+
+| Required Field | Purpose |
+|---|---|
+| rule_id | Rule identification |
+| source | Source IP or network |
+| destination | Destination IP or network |
+| port | Port number |
+| protocol | Network protocol |
+| action | Allow or deny |
+| logging | Logging status |
+
+All required columns must be present for successful analysis.
+
+---
+
+## Installation and Setup
 
 ### Requirements
 
-- Kali Linux or compatible Linux environment
-- Python 3
-- Tkinter for the desktop interface
+| Requirement | Purpose |
+|---|---|
+| Kali Linux | Operating environment |
+| Python 3 | Runs the application |
+| Git | Downloads the repository |
+| Tkinter | Graphical interface |
+| Python packages | Application dependencies |
 
-### Installation
+### Step 1 — Install System Requirements
 
-**1. Clone the repository**
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv python3-tk
+```
+
+Installs Git, Python, virtual environment support and Tkinter.
+
+### Step 2 — Clone Repository
 
 ```bash
 git clone https://github.com/cyberpromax644-ui/FWAudit-Firewall-Rule-Auditor.git
 ```
 
-**2. Enter the project directory**
+Downloads the FWAudit project from GitHub.
+
+### Step 3 — Enter Project Directory
 
 ```bash
 cd FWAudit-Firewall-Rule-Auditor
 ```
 
-**3. Create a virtual environment**
+Opens the downloaded project folder.
+
+### Step 4 — Create Virtual Environment
 
 ```bash
 python3 -m venv .venv
 ```
 
-**4. Activate the environment**
+Creates an isolated Python environment for project dependencies.
+
+### Step 5 — Activate Environment
 
 ```bash
 source .venv/bin/activate
 ```
 
+Activates the virtual environment.
+
+### Step 6 — Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Installs the Python packages required by FWAudit.
+
+---
+
+## How to Run FWAudit
+
 ### Launch Graphical Interface
 
 ```bash
-python3 gui/app.py
+python3 gui/app_professional.py
 ```
 
-### Run Command-Line Audit
+Opens the FWAudit dashboard.
 
-```bash
-python3 main.py -i test_data/firewall_rules.csv
-```
+### Dashboard
 
-### Export Audit Report
+![FWAudit Dashboard](screenshots/dashboard.png)
+
+### GUI Audit Process
+
+1. Open **New Audit**.
+2. Select a firewall CSV file.
+3. Start the audit.
+4. Review results in **Findings**.
+5. Check security risks in **Vulnerability Assessment**.
+6. Open **Reports** to view or export results.
+7. Use **Audit History** to review saved audits.
+8. Use **Compare Audits** to compare previous results.
+
+### Manage Rules
+
+Manage Rules allows users to add, edit, delete and save rules in a local CSV file.
+
+![FWAudit Manage Rules](screenshots/manage_rules.png)
+
+### Run CLI Audit
 
 ```bash
 python3 main.py -i test_data/firewall_rules.csv -o audit_report.txt
 ```
 
+Analyzes the selected CSV file and saves a text report.
+
+### Export CSV Report
+
+```bash
+python3 main.py -i test_data/firewall_rules.csv -o audit_report.csv --format csv
+```
+
+Generates a CSV report.
+
+### Export PDF Report
+
+```bash
+python3 main.py -i test_data/firewall_rules.csv -o audit_report.pdf --format pdf
+```
+
+Generates a PDF report.
+
+### View CLI Options
+
+```bash
+python3 main.py --help
+```
+
+Displays available command-line options.
+
 ---
 
 ## Understanding Audit Results
 
-FWAudit organizes findings into three severity categories.
-
 | Level | Meaning |
 |---|---|
-| 🔴 HIGH | Important configuration risks requiring attention. |
-| 🟠 MEDIUM | Potential rule conflicts or security concerns. |
-| 🟢 LOW | Minor security or logging weaknesses. |
+| 🔴 HIGH | Important security risk |
+| 🟠 MEDIUM | Potential configuration weakness |
+| 🟢 LOW | Minor security or logging issue |
 
-Each finding includes:
-
-- Rule identification
-- Severity level
-- Issue description
-- Supporting evidence
-
-Severity is a review indicator, not a guarantee of exploitability.
+Each finding includes a rule ID, severity, issue description and supporting evidence.
 
 ---
 
-## Testing & Verification
-
-The auditing engine was manually verified against six controlled test scenarios.
-
-| Test | Scenario | Expected Result |
-|---|---|---|
-| T1 | Any-to-Any Allow | 1 HIGH |
-| T2 | Internet Management Access | 2 HIGH |
-| T3 | Internal Management Access | No findings |
-| T4 | Potentially Shadowed Rule | 1 MEDIUM |
-| T5 | Deny Without Logging | 1 LOW |
-| T6 | Clean Firewall Rules | No findings |
-
-**Verification Result:** All six scenarios produced their expected findings during manual testing.
-
----
-
-## Input Specification
-
-FWAudit accepts firewall rules in CSV format.
-
-Required fields:
-
-```csv
-rule_id,source,destination,port,protocol,action,logging
-```
-
-The parser validates the required fields before the auditing process begins.
-
----
-
-## Documentation
-
-| Document | Description |
-|---|---|
-| [README](README.md) | Project overview and usage guide |
-| [Project Write-up](WRITEUP.md) | Implementation, demonstration and testing |
-| [Defensive Lesson](DEFENSIVE_LESSON.md) | Firewall rule ordering and security practices |
-
----
-
-## Scope & Limitations
-
-FWAudit is a focused educational firewall configuration auditing project.
+## Scope and Limitations
 
 - Supports CSV-based firewall rule analysis.
-- Uses simplified comparisons for shadowed-rule detection.
-- Focuses on SSH and RDP management access checks.
-- Depends on the accuracy and completeness of supplied input data.
-- Does not reproduce every vendor-specific firewall behavior.
-
-### Responsible Use
-
-FWAudit performs read-only analysis of supplied CSV files.
-
-It does not connect to live firewall devices, modify firewall configurations, execute firewall rules or perform network attacks.
-
-Findings should be reviewed and verified against the actual firewall environment before configuration changes are made.
+- Uses rule-based security checks.
+- Does not perform live network discovery.
+- Does not connect directly to firewall devices.
+- Does not modify actual firewall settings.
+- Findings depend on supplied configuration data.
 
 ---
 
 ## FWAudit
 
-**Review Rules · Identify Risks · Strengthen Network Defense**
+**Review Firewall Rules · Identify Risks · Strengthen Network Defense**
 
-Developed by **Maisa Aslam**
+A Cyber Security project focused on:
 
-*Cyber Security Project · Kali Linux · Python 3*
+- Firewall Configuration Review
+- Network Defense
+- Vulnerability Identification
+- Security Risk Analysis
+
+**Developed by:** Maisa Aslam
+
+**Technologies:** Python 3 · Tkinter · SQLite · CSV · ReportLab
+**Environment:** Kali Linux
+**Project Track:** Network Defense
+
+---
+
+## License
+
+This project is licensed under the **MIT License**.
+
+See the [LICENSE](LICENSE) file for details.
