@@ -1,2 +1,4 @@
-# FWAudit uses Python standard-library modules only.
-# No third-party packages are required.
+# FWAudit Dependencies
+# Python standard library is used for core functionality.
+
+reportlab>=4.0

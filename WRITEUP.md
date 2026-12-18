@@ -1,366 +1,357 @@
-# FWAudit
-## Firewall Rule Auditor
+# FWAudit — Your Own Firewall Rule Auditor
 
-### Project Report & Technical Demonstration
-
----
-
-**Project Track:** Network Defense
-**Developed by:** Maisa Aslam
-**Technology:** Python 3 | Tkinter | CSV | Kali Linux
+**Project Track:** Network Defense  
+**Developed by:** Maisa Aslam  
+**Technology:** Kali Linux, Python 3, Tkinter, CSV, SQLite, ReportLab
 
 ---
 
-## 1. Problem Statement
+## 1. Introduction
 
-Firewalls are an important part of network security. They control incoming and outgoing network traffic through predefined rules.
+FWAudit is a Python-based Firewall Rule Auditor designed to analyze firewall configuration rules and identify common security weaknesses.
 
-However, incorrect firewall configurations can create security weaknesses. Examples include unrestricted access, exposed management services, incorrect rule ordering and disabled logging.
+Firewalls help protect computer systems and networks by controlling incoming and outgoing network traffic. However, incorrectly configured firewall rules can create security risks.
 
-Manually reviewing a large set of firewall rules can be time-consuming. It can also make configuration mistakes difficult to identify.
+FWAudit analyzes firewall rules from CSV files, identifies potentially risky configurations, and generates reports containing security findings and supporting evidence.
 
-**FWAudit addresses this problem by providing an automated way to review firewall rule exports and highlight potentially unsafe configurations.**
+The application provides both a Command-Line Interface (CLI) and a Graphical User Interface (GUI), making firewall auditing easier to perform and understand.
 
-## 2. Project Aim
+## 2. Problem Statement
 
-The aim of FWAudit is to develop a Python-based defensive security application that analyzes firewall rules, identifies common configuration risks and generates understandable audit results.
+Firewall configurations may contain rules that unintentionally allow unrestricted access, expose management services, or reduce security monitoring.
 
-The application provides both a Command-Line Interface (CLI) and a Graphical User Interface (GUI).
+Manually reviewing a large number of firewall rules can be time-consuming and may lead to overlooked security issues.
+
+FWAudit addresses this problem by automatically analyzing firewall rules and highlighting potential security weaknesses.
 
 ## 3. Project Objectives
 
-- Read firewall rules from CSV files.
-- Validate the required input fields.
-- Identify unrestricted allow rules.
-- Detect unrestricted access to SSH and RDP management ports.
-- Highlight potentially shadowed rules.
-- Identify deny rules with disabled logging.
-- Classify findings according to severity.
-- Generate and save audit reports.
-- Provide a graphical interface to review audit results.
+The main objectives of FWAudit are:
+
+- Analyze firewall rules imported from CSV files.
+- Identify unrestricted access permissions.
+- Detect SSH and RDP management ports exposed to unrestricted sources.
+- Identify potentially shadowed firewall rules.
+- Detect deny rules with logging disabled.
+- Assign severity levels to security findings.
+- Generate detailed audit reports.
+- Maintain audit history for future reference.
+- Compare previous audit results.
+- Provide an easy-to-use graphical interface.
 
 ## 4. Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Python 3 | Implements the auditing logic |
+| Python 3 | Main programming language |
+| Tkinter | Graphical user interface |
+| CSV | Firewall rule input format |
+| SQLite | Store audit history |
+| ReportLab | Generate PDF reports |
 | Kali Linux | Development and testing environment |
-| CSV | Stores firewall rule input data |
-| Tkinter | Builds the desktop GUI |
-| Python CSV module | Reads structured CSV records |
-| File Handling | Saves and reads audit reports |
+| HTML | HTML report export |
 
-### Why Python?
+## 5. Main Features
 
-Python was selected because it provides built-in support for CSV processing, file handling and application development. Its readable syntax also makes the auditing logic easier to maintain.
+### 5.1 Graphical User Interface
 
-### Why Tkinter?
+FWAudit provides a professional graphical interface developed using Tkinter.
 
-Tkinter provides a way to build a desktop application using Python. It allows users to interact with FWAudit through buttons, tables, forms and dashboard elements instead of using only terminal commands.
+The GUI includes:
 
-## 5. Application Interfaces
+- Dashboard
+- New Audit
+- Findings
+- Reports
+- History
+- Compare
+- About
 
-FWAudit provides two ways to interact with the auditing system.
+The dashboard displays audit statistics, including total audits, saved reports, total rules, findings, and severity counts.
 
-### 5.1 Command-Line Interface (CLI)
+### 5.2 Firewall Rule Analysis
 
-The CLI allows users to execute an audit through terminal commands.
+The tool analyzes firewall rules and checks for common security weaknesses.
 
-**Purpose:**
-- Run an audit using a specified CSV file.
-- Display detected findings.
-- Save results to a report file.
+**01: Any-to-Any Allow**
 
-Example:
+Detects rules that allow traffic from any source to any destination. Such rules may provide unnecessarily broad access.
+
+**02: Unrestricted SSH and RDP Access**
+
+Identifies rules that expose management services such as SSH (port 22) and RDP (port 3389) to unrestricted sources.
+
+**03: Shadowed Rules**
+
+Identifies potentially shadowed rules where an earlier matching rule may prevent a later rule from being evaluated.
+
+**04: Deny Rules Without Logging**
+
+Detects deny rules where logging is disabled, which can reduce visibility into blocked traffic.
+
+### 5.3 Severity Classification
+
+FWAudit classifies findings into three severity levels:
+
+| Severity | Meaning |
+|---|---|
+| HIGH | A potentially serious firewall configuration weakness |
+| MEDIUM | A configuration issue that may affect firewall rule effectiveness |
+| LOW | A security monitoring or logging weakness |
+
+### 5.4 Multiple Report Formats
+
+FWAudit supports report generation in different formats.
+
+| Format | Description |
+|---|---|
+| TXT | Readable text-based audit report |
+| CSV | Structured findings suitable for spreadsheet applications |
+| PDF | Formatted report for documentation |
+| HTML | Report that can be opened in a web browser |
+
+### 5.5 Audit History
+
+The application uses SQLite to store audit history.
+
+Users can review previously completed audits and access saved audit information without repeating the analysis.
+
+### 5.6 Audit Comparison
+
+The comparison feature allows users to compare two saved audits.
+
+It helps identify changes in audit findings and observe whether security issues have appeared or disappeared between audit results.
+
+### 5.7 Command-Line Interface
+
+FWAudit also supports command-line execution.
+
+Users can provide an input CSV file, select an output report format, view audit history, and compare saved audits using CLI options.
+
+## 6. Installation and Setup
+
+Follow these steps to prepare and run FWAudit on Kali Linux.
+
+### Step 1: Open the Project Directory
+
+Open the Kali Linux terminal and navigate to the project directory:
 
 ```bash
-python3 main.py -i test_data/firewall_rules.csv -o audit_report.txt
+cd ~/FWAudit-Firewall-Rule-Auditor
 ```
 
-**Command explanation:**
+### Step 2: Create a Virtual Environment
 
-- `python3`: Runs the Python interpreter.
-- `main.py`: Starts the main application.
-- `-i`: Specifies the input file.
-- `test_data/firewall_rules.csv`: Provides the firewall rule dataset.
-- `-o`: Specifies the output report file.
-- `audit_report.txt`: Name of the generated report.
-
-### 5.2 Graphical User Interface (GUI)
-
-The GUI provides a visual environment for using FWAudit.
-
-Its main sections include:
-
-**Dashboard**
-- Displays audit statistics.
-- Shows the number of rules and findings.
-- Provides a summary of HIGH, MEDIUM and LOW findings.
-- Displays recent audit information.
-
-**New Audit**
-- Allows the user to select a CSV file.
-- Runs the firewall rule analysis.
-- Displays the detected findings in a table.
-- Provides report-saving functionality.
-
-**Reports**
-- Displays previously saved reports.
-- Allows users to view report contents.
-- Provides options to open the reports folder and delete saved reports.
-
-**Purpose:** The GUI makes the application easier to operate and allows users to review audit information visually.
-
-## 6. Firewall Security Checks
-
-FWAudit performs four primary configuration checks.
-
-### 6.1 Any-to-Any Allow Detection
-
-This check identifies firewall rules that allow traffic from any source to any destination.
-
-**Why is this check important?**
-
-A firewall rule should normally allow only the traffic required for a specific purpose. An unrestricted allow rule may provide broader access than intended.
-
-**Example configuration:**
-
-```text
-Source:      any
-Destination: any
-Action:      allow
+```bash
+python3 -m venv .venv
 ```
 
-**Potential risk:** Unnecessary network exposure.
+### Step 3: Activate the Virtual Environment
 
-**Severity:** HIGH
-
-### 6.2 Management Port Exposure
-
-This check identifies unrestricted access to commonly used management services.
-
-FWAudit focuses on:
-
-| Service | Port | Purpose |
-|---|---:|---|
-| SSH | 22 | Remote system administration |
-| RDP | 3389 | Remote desktop access |
-
-**Why is this check important?**
-
-Management services provide administrative access. They should be restricted to authorized sources rather than being unnecessarily exposed.
-
-**Potential risk:** Unauthorized access opportunities may increase when management services are unrestricted.
-
-**Severity:** HIGH
-
-### 6.3 Potentially Shadowed Rules
-
-This check identifies a later firewall rule that may be affected by an earlier matching rule.
-
-**Why is this check important?**
-
-Some firewalls process rules in order. In a first-match configuration, an earlier matching rule can determine the traffic decision before a later rule is reached.
-
-**Example:**
-
-```text
-Rule 3: Deny traffic from source A to destination B on port 80
-Rule 4: Allow traffic from source A to destination B on port 80
+```bash
+source .venv/bin/activate
 ```
 
-Both rules describe the same traffic, but the earlier deny rule may prevent the later allow rule from taking effect.
+### Step 4: Install Required Dependencies
 
-**Potential risk:** Unexpected traffic decisions due to incorrect rule ordering.
+```bash
+pip install -r requirements.txt
+```
 
-**Severity:** MEDIUM
+This installs the required Python packages for the project.
 
-### 6.4 Disabled Deny Logging
+### Step 5: Verify the Project
 
-This check identifies deny rules where logging is disabled.
+Run the following command to check the command-line options:
 
-**Why is this check important?**
+```bash
+python3 main.py --help
+```
 
-Logging helps administrators review denied traffic and investigate unusual network activity.
+The available CLI options should be displayed.
 
-When logging is disabled, useful information about denied connections may not be recorded.
+## 7. How to Launch FWAudit
 
-**Potential risk:** Reduced monitoring and visibility.
+FWAudit can be launched using either its graphical interface or command-line interface.
 
-**Severity:** LOW
+### 7.1 Launching the GUI
 
-## 7. Application Workflow
+Run:
 
-FWAudit follows these processing stages:
+```bash
+python3 gui/app_professional.py
+```
 
-**Stage 1 — Input Selection**
+The FWAudit graphical application will open.
 
-The user provides a firewall rule CSV file.
+### 7.2 Launching the CLI
 
-**Stage 2 — CSV Parsing**
+Run the following command:
 
-The parser reads the CSV records and extracts the firewall rule fields.
+```bash
+python3 main.py -i test_data/firewall_rules.csv
+```
 
-**Stage 3 — Input Validation**
+The tool will analyze the supplied CSV file and generate an audit report.
 
-The application checks whether the required columns are available and whether the input data is valid.
+## 8. How to Use the Graphical Interface
 
-**Stage 4 — Security Analysis**
+Follow these steps to perform an audit.
 
-The auditing engine evaluates the firewall rules using the four implemented checks.
+**Step 1: Open the Application**
 
-**Stage 5 — Risk Classification**
+Launch FWAudit using:
 
-Detected issues are organized into HIGH, MEDIUM and LOW severity categories.
+```bash
+python3 gui/app_professional.py
+```
 
-**Stage 6 — Result Display**
+**Step 2: Open New Audit**
 
-The findings are displayed through the CLI or GUI.
+Select the New Audit option from the sidebar.
 
-**Stage 7 — Report Generation**
+**Step 3: Select the CSV File**
 
-The report component creates a text-based audit report that can be saved for later review.
+Choose the firewall rules CSV file that you want to analyze.
 
-## 8. Input File Structure
+**Step 4: Start the Audit**
+
+Run the audit to analyze the imported firewall rules.
+
+**Step 5: Review Findings**
+
+View the detected security issues and their severity levels.
+
+**Step 6: Export the Report**
+
+Use the report export options to save the audit results in the available formats.
+
+**Step 7: Review Audit History**
+
+Open the History section to view previously saved audits.
+
+**Step 8: Compare Audits**
+
+Use the Compare section to compare two saved audit results.
+
+## 9. Input File Structure
 
 FWAudit accepts firewall rules in CSV format.
 
-The required fields are:
+The input file uses the following fields:
+
+| Field | Description |
+|---|---|
+| rule_id | Unique firewall rule identifier |
+| source | Source IP address or network |
+| destination | Destination IP address or network |
+| port | Port number or port range |
+| protocol | Network protocol |
+| action | Allow or deny action |
+| logging | Logging status |
+
+### Sample CSV Data
 
 ```csv
 rule_id,source,destination,port,protocol,action,logging
+1,any,any,any,any,allow,enabled
+2,any,192.168.1.10,22,tcp,allow,enabled
+3,192.168.1.0/24,any,80,tcp,allow,enabled
+4,any,any,any,any,deny,disabled
 ```
 
-| Field | Explanation |
-|---|---|
-| `rule_id` | Identifies the firewall rule |
-| `source` | Defines the traffic source |
-| `destination` | Defines the traffic destination |
-| `port` | Specifies the network port |
-| `protocol` | Defines the protocol, such as TCP |
-| `action` | Defines whether traffic is allowed or denied |
-| `logging` | Indicates whether logging is enabled or disabled |
+The tool reads the CSV data and analyzes the rules according to its security checks.
 
-**Why CSV?**
+## 10. Practical Demonstration
 
-CSV provides a simple structured format for storing and importing firewall rule information.
+During practical testing, a sample firewall rules CSV file was imported into FWAudit.
 
-## 9. Practical Demonstration
+The application processed the rules and displayed the detected findings with their severity levels and supporting evidence.
 
-The application was tested using fictional firewall rule files stored in the `test_data/` directory.
+The generated reports were saved for further review.
 
-No real firewall or third-party network was scanned.
+The GUI also provided access to saved audit history and comparison functionality.
 
-### CLI Execution
+### Demonstration Screenshots
 
-Command:
+The following screenshots should be added to document the practical implementation:
+
+1. FWAudit Dashboard
+2. New Audit Interface
+3. Firewall CSV Selection
+4. Audit Findings
+5. Reports Section
+6. Audit History
+7. Audit Comparison
+8. About Section
+9. CLI Execution
+10. Generated PDF Report
+
+## 11. Testing and Results
+
+FWAudit was tested using different firewall rule scenarios.
+
+### Automated Testing
+
+The automated test suite contains 14 tests.
+
+The following command was used:
 
 ```bash
-python3 main.py -i test_data/firewall_rules.csv -o audit_report.txt
+python -m unittest discover -s tests -v
 ```
 
-### Sample Dataset Results
+**Test Result:** All 14 tests passed successfully.
 
-| Audit Information | Result |
-|---|---:|
-| Total Rules Analyzed | 5 |
-| Total Findings | 4 |
-| HIGH Findings | 2 |
-| MEDIUM Findings | 1 |
-| LOW Findings | 1 |
+### Manual Testing
 
-### Detected Configuration Issues
+| Test Case | Expected Result |
+|---|---|
+| Any-to-Any Allow Rule | HIGH finding |
+| Unrestricted SSH Access | HIGH finding |
+| Unrestricted RDP Access | HIGH finding |
+| Shadowed Firewall Rule | MEDIUM finding |
+| Deny Rule Without Logging | LOW finding |
+| Clean Firewall Configuration | No security findings |
 
-| Rule | Issue | Severity |
-|---|---|---|
-| Rule 2 | RDP open to any source | HIGH |
-| Rule 3 | Deny rule with logging disabled | LOW |
-| Rule 4 | Potentially shadowed allow rule | MEDIUM |
-| Rule 5 | Any-to-any allow rule | HIGH |
+The test results confirmed that the core firewall rule analysis checks were working as expected.
 
-Rule 1 was not flagged because SSH access was restricted to the internal network `192.168.1.0/24`.
+## 12. Project Limitations
 
-## 10. Testing and Verification
+The current version of FWAudit has the following limitations:
 
-Six controlled test scenarios were used to verify the auditing engine.
+- The primary input format is CSV.
+- The tool analyzes imported firewall rules rather than monitoring live network traffic.
+- Findings depend on the information provided in the input file.
+- The tool identifies potential configuration weaknesses and does not automatically modify firewall rules.
+- The results should be reviewed by a network security professional before making configuration changes.
 
-| Test | Scenario | Expected Result |
-|---|---|---|
-| T1 | Any-to-any allow | 1 HIGH finding |
-| T2 | SSH and RDP open to any source | 2 HIGH findings |
-| T3 | SSH and RDP restricted to internal networks | No findings |
-| T4 | Earlier deny followed by matching allow | 1 MEDIUM finding |
-| T5 | Deny rule with logging disabled | 1 LOW finding |
-| T6 | Clean firewall rules | No findings |
+## 13. Defensive Security Recommendations
 
-**Testing Outcome:** All six scenarios produced their expected results during manual testing.
+Based on the findings generated by FWAudit, the following defensive recommendations can improve firewall security:
 
-The terminal output was also compared with the generated report to verify that the displayed and saved results matched.
-
-## 11. Challenges and Solutions
-
-During development and testing, several practical issues were encountered.
-
-### Challenge 1 — Incorrect CSV Header
-
-An accidental extra character was added to the CSV header.
-
-**Solution:** The input file was inspected and corrected before running the audit again.
-
-### Challenge 2 — Input Data Accuracy
-
-Incorrect or incomplete input data can affect the results of the auditing process.
-
-**Solution:** The CSV structure and required fields were checked before testing.
-
-### Challenge 3 — GUI Report Management
-
-The GUI needed a way to display previously saved reports.
-
-**Solution:** A Reports section was implemented to load report files, view their contents and manage saved reports.
-
-## 12. Limitations
-
-FWAudit is an educational firewall configuration auditing application.
-
-Its current limitations are:
-
-- Supports a defined CSV input format.
-- Does not directly import every vendor-specific firewall format.
-- Uses simplified comparisons for shadowed-rule detection.
-- Management port checks focus on SSH and RDP.
-- Severity levels are indicators for review, not proof of vulnerability.
-- Results depend on the accuracy of the supplied data.
-- Does not replace a complete professional firewall security assessment.
-
-## 13. Defensive Recommendations
-
-Based on the security checks implemented in FWAudit, the following practices are recommended:
-
-1. Avoid unrestricted allow rules unless there is a justified requirement.
-2. Restrict management ports to authorized sources.
-3. Review firewall rule order to identify possible conflicts.
-4. Enable logging on deny rules where appropriate.
-5. Review firewall configurations regularly.
-6. Follow the principle of least privilege.
-7. Verify important configuration changes before applying them.
+- Avoid unnecessarily broad allow rules.
+- Restrict SSH and RDP access to trusted sources.
+- Review firewall rule order and remove unnecessary shadowed rules.
+- Enable logging for deny rules where appropriate.
+- Regularly audit firewall configurations.
+- Maintain records of previous audits.
+- Review changes in firewall policies before deployment.
 
 ## 14. Responsible Use
 
-FWAudit performs read-only analysis of supplied CSV files.
+FWAudit is developed for educational purposes, defensive security analysis, and authorized firewall configuration auditing.
 
-It does not connect to live firewall devices, modify firewall configurations, execute firewall rules or perform network attacks.
+Users should only analyze firewall configurations they own or have permission to review.
 
-Its purpose is to support defensive learning and firewall configuration review.
+The tool is intended to support security assessment and improve firewall policy management.
 
 ## 15. Conclusion
 
-FWAudit demonstrates how Python can be used to automate basic firewall configuration analysis.
+FWAudit demonstrates how Python can be used to develop a practical defensive security tool for firewall rule auditing.
 
-The application combines CSV parsing, security checks, risk classification, report generation and a graphical interface in one project.
+It helps identify common firewall configuration weaknesses, classify security findings, generate reports, maintain audit history, and compare previous audit results.
 
-Through this project, practical experience was gained in Python programming, GUI development, input validation, defensive security concepts, testing and technical documentation.
+The project combines Python programming, GUI development, CSV processing, SQLite database management, and report generation into one application.
 
-**FWAudit — Review Firewall Rules. Identify Security Risks. Improve Network Defense.**
-
-**Developed by Maisa Aslam**
+FWAudit provides a foundation for understanding firewall security and improving network defense practices.

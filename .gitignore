@@ -27,3 +27,25 @@ Thumbs.db
 *.backup
 *.before_*
 *.final_backup
+
+# Project backups
+backups/
+
+# Generated reports and exports
+reports/*
+!reports/.gitkeep
+exports/
+
+# Generated database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated project archives
+FWAudit_GUI.zip
+
+# Root-level backup files
+*_backup*.py
+....
+gui/app_new.py
+test_data/windows_firewall_sample.json

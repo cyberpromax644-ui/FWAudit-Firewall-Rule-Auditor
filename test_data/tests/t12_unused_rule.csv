@@ -1,0 +1,2 @@
+rule_id,source,destination,port,protocol,action,logging,description,hit_count,last_used
+1,192.168.10.0/24,192.168.20.10,443,tcp,allow,enabled,Old HTTPS rule,0,2026-01-01
