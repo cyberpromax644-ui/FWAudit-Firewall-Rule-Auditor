@@ -1,0 +1,2 @@
+rule_id,source,destination,port,protocol,action,logging,description
+1,10.0.0.0/8,192.168.20.10,443,tcp,allow,enabled,Broad source network
